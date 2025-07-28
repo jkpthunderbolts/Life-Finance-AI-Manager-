@@ -1,0 +1,25 @@
+{
+  "name": "AI Life Manager",
+  "short_name": "LifeManager",
+  "description": "Your personal AI assistant for expenses, tasks, and style management",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon-512.png", 
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#6366f1",
+  "background_color": "#1f2937",
+  "scope": "/",
+  "orientation": "portrait"
+}

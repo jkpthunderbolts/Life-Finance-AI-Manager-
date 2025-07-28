@@ -1,0 +1,8 @@
+{
+  "name": "AI Life Manager",
+  "description": "An AI-powered personal manager to help you organize expenses, clothes, tasks, and activities. Get AI-driven recommendations, plans, and conversational assistance to boost your productivity and streamline your life.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

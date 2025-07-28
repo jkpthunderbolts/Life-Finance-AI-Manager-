@@ -1,0 +1,32 @@
+{
+  "name": "ai-life-manager",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Your personal AI assistant for expenses, tasks, and style management",
+  "keywords": ["ai", "life-management", "expense-tracker", "task-manager", "wardrobe", "pwa"],
+  "author": "Your Name",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "lint": "echo 'Add ESLint if needed'",
+    "test": "echo 'Add tests if needed'",
+    "start": "npm run preview"
+  },
+  "dependencies": {
+    "@google/genai": "^1.11.0",
+    "firebase": "^12.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "recharts": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "typescript": "~5.7.2",
+    "vite": "^6.2.0"
+  }
+}
