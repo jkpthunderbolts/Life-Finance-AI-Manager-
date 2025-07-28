@@ -13,7 +13,11 @@
     "preview": "vite preview",
     "lint": "echo 'Add ESLint if needed'",
     "test": "echo 'Add tests if needed'",
-    "start": "npm run preview"
+    "start": "npm run preview",
+    "deploy": "npm run build && firebase deploy",
+    "deploy:hosting": "npm run build && firebase deploy --only hosting",
+    "firebase:login": "firebase login",
+    "firebase:init": "firebase init"
   },
   "dependencies": {
     "@google/genai": "^1.11.0",
