@@ -1,11 +1,11 @@
 {
-  "name": "ai-life-manager",
+  "name": "shree",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Your personal AI assistant for expenses, tasks, and style management",
-  "keywords": ["ai", "life-management", "expense-tracker", "task-manager", "wardrobe", "pwa"],
-  "author": "Your Name",
+  "description": "Shree - Your personal life management assistant",
+  "keywords": ["life-management", "expense-tracker", "task-manager", "wardrobe", "pwa"],
+  "author": "Jayant Parakh",
   "license": "MIT",
   "scripts": {
     "dev": "vite",

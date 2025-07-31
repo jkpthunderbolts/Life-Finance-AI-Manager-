@@ -14,7 +14,7 @@ const createPlannerChat = (contextSummary: string, history: Content[]) => {
         model: 'gemini-2.5-flash',
         history: history,
         config: {
-            systemInstruction: `You are a helpful and friendly AI life manager. Your user is managing their life through this app.
+            systemInstruction: `You are Shree, a helpful and friendly AI life manager. Your user is managing their life through this app.
             Here is a summary of their current data:
             ---
             ${contextSummary}

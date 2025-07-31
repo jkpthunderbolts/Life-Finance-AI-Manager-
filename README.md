@@ -1,4 +1,4 @@
-# AI Life Manager 🤖💰
+# Shree 🤖💰
 
 A comprehensive AI-powered personal management application built with React, TypeScript, Firebase, and Google Gemini AI.
 

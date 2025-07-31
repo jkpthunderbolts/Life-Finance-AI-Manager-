@@ -10,6 +10,7 @@ export interface Account {
   id: string;
   name: string;
   balance: number;
+  initialBalance: number; // Store the initial balance when account was created
 }
 
 export const EXPENSE_CATEGORIES = [
@@ -37,6 +38,7 @@ export interface Expense {
   description: string;
   amount: number;
   date: string;
+  type: 'paid' | 'received'; // New field to distinguish expenses vs income
 }
 
 export interface Budget {
@@ -77,4 +79,26 @@ export interface ChatMessage {
     id: string;
     role: 'user' | 'model';
     text: string;
+}
+
+export interface UserPreferences {
+  currency: string;
+  language: string;
+  theme: string;
+  notifications: {
+    budgetAlerts: boolean;
+    expenseReminders: boolean;
+    taskDeadlines: boolean;
+    weeklyReports: boolean;
+  };
+  privacy: {
+    dataSharing: boolean;
+    analytics: boolean;
+  };
+}
+
+export interface OverallBudget {
+  id: string;
+  monthlyLimit: number;
+  alertThreshold: number; // percentage (e.g., 80 for 80%)
 }

@@ -65,29 +65,102 @@ const WardrobeModal: React.FC<{
     };
 
     return (
-        <div className="fixed inset-0 bg-black bg-opacity-70 z-50 flex justify-center items-center" onClick={onClose}>
-            <div className="bg-dark-card rounded-lg p-8 w-full max-w-md shadow-2xl" onClick={e => e.stopPropagation()}>
-                <h2 className="text-2xl font-bold text-white mb-6">Add New Wardrobe Item</h2>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                     <label className="block text-sm font-medium text-dark-text-secondary">Clothing Image</label>
-                     <input type="file" accept="image/*" onChange={handleFileChange} className="w-full text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-brand-primary file:text-white hover:file:bg-brand-secondary" required/>
-                     {imageData && <img src={imageData} alt="Preview" className="mt-2 rounded-lg max-h-40 mx-auto" />}
+        <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex justify-center items-center p-4" onClick={onClose}>
+            <div className="bg-dark-card/95 backdrop-blur-lg border border-gray-700/50 rounded-2xl p-6 lg:p-8 w-full max-w-md shadow-2xl max-h-[90vh] overflow-y-auto animate-bounce-in" onClick={e => e.stopPropagation()}>
+                <div className="flex items-center justify-between mb-6">
+                    <h2 className="text-xl lg:text-2xl font-bold text-white">Add New Item</h2>
+                    <button 
+                        onClick={onClose}
+                        className="text-gray-400 hover:text-white hover:bg-gray-700/50 rounded-lg p-2 transition-all duration-200"
+                    >
+                        <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+                
+                <form onSubmit={handleSubmit} className="space-y-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-3">Clothing Image</label>
+                        <div className="space-y-3">
+                            <input 
+                                type="file" 
+                                accept="image/*" 
+                                onChange={handleFileChange}
+                                className="w-full text-sm text-gray-400 file:mr-4 file:py-3 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-brand-primary file:text-white hover:file:bg-brand-secondary file:transition-all file:duration-200 border border-gray-600/50 rounded-xl bg-gray-800/50"
+                                required
+                            />
+                            {imageData && (
+                                <div className="relative">
+                                    <img src={imageData} alt="Preview" className="w-full max-h-48 object-cover rounded-xl shadow-lg" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent rounded-xl" />
+                                </div>
+                            )}
+                        </div>
+                    </div>
                      
-                     <div className="relative">
-                         <input type="text" placeholder="Item Name (e.g., Black T-Shirt)" value={name} onChange={e => setName(e.target.value)} className="w-full bg-gray-800 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary" required/>
-                         <button type="button" onClick={handleGenerateCaption} disabled={isCaptioning || !imageData} className="absolute right-2 top-1/2 -translate-y-1/2 bg-indigo-500 text-white px-2 py-1 rounded text-xs hover:bg-indigo-600 disabled:bg-gray-500">
-                           {isCaptioning ? '...' : 'AI Caption'}
-                         </button>
-                     </div>
+                    <div className="relative">
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Item Name</label>
+                        <input 
+                            type="text" 
+                            placeholder="e.g., Black T-Shirt, Blue Jeans..." 
+                            value={name} 
+                            onChange={e => setName(e.target.value)}
+                            className="w-full bg-gray-800/80 border border-gray-600/50 rounded-xl p-3 pr-20 text-white focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent transition-all duration-200" 
+                            required
+                        />
+                        <button 
+                            type="button"
+                            onClick={handleGenerateCaption}
+                            disabled={isCaptioning || !imageData}
+                            className="absolute right-2 top-[34px] bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 disabled:from-gray-500 disabled:to-gray-600 text-white px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 disabled:cursor-not-allowed"
+                        >
+                            {isCaptioning ? (
+                                <div className="flex items-center gap-1">
+                                    <div className="w-3 h-3 border border-white border-t-transparent rounded-full animate-spin"></div>
+                                    <span>AI</span>
+                                </div>
+                            ) : (
+                                <div className="flex items-center gap-1">
+                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                                    </svg>
+                                    <span>AI</span>
+                                </div>
+                            )}
+                        </button>
+                    </div>
 
-                     <select value={category} onChange={e => setCategory(e.target.value as any)} className="w-full bg-gray-800 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary">
-                        <option>Top</option> <option>Bottom</option> <option>Outerwear</option> <option>Shoes</option> <option>Accessory</option>
-                     </select>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-300 mb-2">Category</label>
+                        <select 
+                            value={category} 
+                            onChange={e => setCategory(e.target.value as any)}
+                            className="w-full bg-gray-800/80 border border-gray-600/50 rounded-xl p-3 text-white focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-transparent transition-all duration-200"
+                        >
+                            <option value="Top">Top</option>
+                            <option value="Bottom">Bottom</option>
+                            <option value="Outerwear">Outerwear</option>
+                            <option value="Shoes">Shoes</option>
+                            <option value="Accessory">Accessory</option>
+                        </select>
+                    </div>
                      
-                     <div className="flex justify-end gap-4 pt-4">
-                        <button type="button" onClick={onClose} className="py-2 px-4 rounded-lg bg-dark-border text-white hover:bg-gray-600">Cancel</button>
-                        <button type="submit" className="py-2 px-4 rounded-lg bg-brand-primary text-white hover:bg-brand-secondary">Add Item</button>
-                     </div>
+                    <div className="flex flex-col sm:flex-row gap-3 mt-8">
+                        <button 
+                            type="submit"
+                            className="flex-1 bg-gradient-to-r from-brand-primary to-brand-secondary hover:from-brand-secondary hover:to-brand-primary text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl"
+                        >
+                            Add Item
+                        </button>
+                        <button 
+                            type="button" 
+                            onClick={onClose}
+                            className="flex-1 bg-gray-700/80 hover:bg-gray-600/80 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200"
+                        >
+                            Cancel
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -159,62 +232,175 @@ const Wardrobe: React.FC<{user: User, wardrobe: ClothingItem[], setWardrobe: (it
   }, [wardrobe, userImage]);
 
   return (
-    <div className="animate-fade-in">
+    <div className="animate-fade-in pb-safe">
       <WardrobeModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onAddItem={addItem} />
-      <div className="flex justify-between items-center mb-8">
-        <h2 className="text-4xl font-extrabold text-white">My Wardrobe</h2>
-        <button onClick={() => setIsModalOpen(true)} className="bg-brand-primary hover:bg-brand-secondary text-white font-bold py-2 px-4 rounded-lg transition-colors flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" /></svg>
+      
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 lg:mb-8 gap-4">
+        <h2 className="text-2xl lg:text-4xl font-extrabold text-white">My Wardrobe</h2>
+        <button 
+          onClick={() => setIsModalOpen(true)} 
+          className="bg-gradient-to-r from-brand-primary to-brand-secondary hover:from-brand-secondary hover:to-brand-primary text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl"
+        >
+          <span className="flex items-center gap-2">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+            </svg>
             Add New Item
+          </span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
-        <div className="lg:col-span-2 bg-dark-card rounded-xl p-6 shadow-lg">
-          <h3 className="text-xl font-bold text-dark-text-primary mb-4">AI Outfit Advisor</h3>
-          <p className="text-dark-text-secondary mb-4">Get an outfit recommendation based on your wardrobe and your photo.</p>
-          <button onClick={handleGetSuggestion} disabled={isLoading || wardrobe.length < 2 || !userImage} className="bg-indigo-500 hover:bg-indigo-600 disabled:bg-gray-500 disabled:cursor-not-allowed text-white font-bold py-2 px-6 rounded-lg transition-colors">
-            {isLoading ? 'Thinking...' : 'Get Suggestion'}
+      {/* AI Advisor and Profile Section */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="lg:col-span-2 bg-dark-card/80 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 shadow-lg">
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+              <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="text-lg lg:text-xl font-bold text-white">AI Outfit Advisor</h3>
+              <p className="text-sm text-gray-400">Get personalized outfit recommendations</p>
+            </div>
+          </div>
+          
+          <p className="text-gray-300 mb-6">Upload your photo and add wardrobe items to get AI-powered outfit suggestions for any occasion.</p>
+          
+          <button 
+            onClick={handleGetSuggestion}
+            disabled={isLoading || wardrobe.length < 2 || !userImage}
+            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 disabled:from-gray-500 disabled:to-gray-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:cursor-not-allowed"
+          >
+            {isLoading ? (
+              <span className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                Thinking...
+              </span>
+            ) : (
+              <span className="flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                Get Suggestion
+              </span>
+            )}
           </button>
-          {error && <p className="text-red-500 mt-4">{error}</p>}
+          
+          {error && (
+            <div className="mt-4 p-4 bg-red-500/20 border border-red-500/30 rounded-xl">
+              <p className="text-red-300 flex items-center gap-2">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                {error}
+              </p>
+            </div>
+          )}
+          
           {suggestion && !isLoading && (
-              <div className="mt-6 p-4 bg-gray-800 rounded-lg">
-                  <p className="text-dark-text-primary whitespace-pre-wrap font-mono">{suggestion}</p>
+            <div className="mt-6 p-6 bg-gradient-to-br from-gray-800/80 to-gray-900/80 backdrop-blur-sm border border-gray-700/50 rounded-xl animate-slide-up">
+              <div className="flex items-center gap-2 mb-4">
+                <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                </svg>
+                <h4 className="text-white font-semibold">AI Recommendation</h4>
               </div>
+              <p className="text-gray-200 whitespace-pre-wrap leading-relaxed">{suggestion}</p>
+            </div>
           )}
         </div>
-        <div className="bg-dark-card rounded-xl p-6 shadow-lg flex flex-col items-center justify-center">
-            <h3 className="text-xl font-bold text-dark-text-primary mb-4">Your Profile</h3>
-            {userImage ? <img src={userImage} alt="User profile" className="w-32 h-32 rounded-full object-cover mb-4" /> : <div className="w-32 h-32 rounded-full bg-gray-800 flex items-center justify-center mb-4 text-dark-text-secondary">No Photo</div>}
-            <label htmlFor="user-photo-upload" className="cursor-pointer bg-dark-border hover:bg-brand-primary/50 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm">
+        
+        <div className="bg-dark-card/80 backdrop-blur-sm border border-gray-700/50 rounded-xl p-6 shadow-lg">
+          <h3 className="text-lg lg:text-xl font-bold text-white mb-6 text-center">Your Profile</h3>
+          <div className="flex flex-col items-center">
+            {userImage ? (
+              <div className="relative mb-6">
+                <img src={userImage} alt="User profile" className="w-32 h-32 rounded-full object-cover shadow-lg border-4 border-gray-600/50" />
+                <div className="absolute inset-0 rounded-full bg-gradient-to-t from-black/20 to-transparent" />
+              </div>
+            ) : (
+              <div className="w-32 h-32 rounded-full bg-gradient-to-br from-gray-700 to-gray-800 flex items-center justify-center mb-6 border-4 border-gray-600/50">
+                <svg className="w-16 h-16 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+            )}
+            <label 
+              htmlFor="user-photo-upload"
+              className="cursor-pointer bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl text-center"
+            >
+              <span className="flex items-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
                 {userImage ? 'Change Photo' : 'Upload Photo'}
+              </span>
             </label>
             <input id="user-photo-upload" type="file" className="hidden" accept="image/*" onChange={handleUserImageUpload} />
+            <p className="text-xs text-gray-400 mt-3 text-center">Required for personalized recommendations</p>
+          </div>
         </div>
       </div>
 
+      {/* Wardrobe Items */}
       {wardrobe.length > 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {wardrobe.map(item => (
-            <div key={item.id} className="bg-dark-card rounded-lg overflow-hidden shadow-lg group relative">
-                <button onClick={() => deleteItem(item.id)} className="absolute top-2 right-2 z-10 bg-black/50 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-red-500">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-                </button>
-                <img src={item.imageData} alt={item.name} className="w-full h-56 object-cover group-hover:opacity-75 transition-opacity" />
-                <div className="p-4">
-                <h4 className="font-bold text-lg text-dark-text-primary truncate">{item.name}</h4>
-                <p className="text-sm text-brand-light">{item.category}</p>
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xl font-bold text-white">Your Items ({wardrobe.length})</h3>
+            <div className="text-sm text-gray-400">
+              {wardrobe.filter(item => item.category === 'Top').length} Tops • {wardrobe.filter(item => item.category === 'Bottom').length} Bottoms • {wardrobe.filter(item => item.category === 'Shoes').length} Shoes
+            </div>
+          </div>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
+            {wardrobe.map((item, index) => (
+              <div key={item.id} className={`bg-dark-card/80 backdrop-blur-sm border border-gray-700/50 rounded-xl overflow-hidden shadow-lg group hover:shadow-xl transition-all duration-200 animate-fade-in`} style={{animationDelay: `${index * 50}ms`}}>
+                <div className="relative aspect-square">
+                  <img src={item.imageData} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200" />
+                  <button 
+                    onClick={() => deleteItem(item.id)}
+                    className="absolute top-3 right-3 bg-red-500/80 hover:bg-red-500 text-white rounded-full p-2 opacity-0 group-hover:opacity-100 transition-all duration-200 shadow-lg"
+                  >
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                  <div className="absolute bottom-3 left-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                    <span className="inline-block bg-brand-primary/90 text-white text-xs px-2 py-1 rounded-full font-medium">
+                      {item.category}
+                    </span>
+                  </div>
                 </div>
-            </div>
+                <div className="p-4">
+                  <h4 className="font-semibold text-white truncate mb-1">{item.name}</h4>
+                  <p className="text-sm text-gray-400 capitalize">{item.category}</p>
+                </div>
+              </div>
             ))}
+          </div>
         </div>
-        ) : (
-            <div className="text-center py-20 bg-dark-card rounded-lg">
-                <h3 className="text-2xl font-bold text-white">Your Wardrobe is Empty</h3>
-                <p className="text-dark-text-secondary mt-2">Click "Add New Item" to start building your collection!</p>
+      ) : (
+        <div className="text-center py-16 bg-dark-card/50 backdrop-blur-sm border border-gray-700/30 rounded-xl">
+          <div className="max-w-md mx-auto">
+            <div className="w-20 h-20 bg-gradient-to-br from-gray-700 to-gray-800 rounded-full flex items-center justify-center mx-auto mb-6">
+              <svg className="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
             </div>
-        )
-      }
+            <h3 className="text-2xl font-bold text-white mb-3">Your Wardrobe is Empty</h3>
+            <p className="text-gray-400 mb-6">Start building your digital wardrobe by adding your favorite clothing items!</p>
+            <button 
+              onClick={() => setIsModalOpen(true)}
+              className="bg-gradient-to-r from-brand-primary to-brand-secondary hover:from-brand-secondary hover:to-brand-primary text-white font-semibold py-3 px-8 rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl"
+            >
+              Add Your First Item
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
