@@ -198,39 +198,39 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
 
   return (
     <div className="animate-fade-in max-w-4xl mx-auto">
-      <h2 className="text-4xl font-extrabold text-white mb-8">Settings</h2>
+      <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-5">Settings</h2>
 
-      <div className="space-y-8">
+      <div className="space-y-5">
         {/* Profile Section */}
-        <div className="bg-dark-card rounded-xl p-6 shadow-lg">
-          <h3 className="text-2xl font-bold text-white mb-6">Profile</h3>
-          <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="bg-dark-card rounded-lg p-4 sm:p-5 shadow-lg">
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-4">Profile</h3>
+          <div className="space-y-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
-                <label className="block text-sm font-medium text-dark-text-secondary mb-2">Email</label>
+                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Email</label>
                 <input 
                   type="email" 
                   value={user.email || ''} 
                   disabled
-                  className="w-full bg-gray-700 border border-dark-border rounded-lg p-3 text-dark-text-secondary cursor-not-allowed"
+                  className="w-full bg-gray-700 border border-dark-border rounded-md p-2.5 text-dark-text-secondary cursor-not-allowed text-sm"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-dark-text-secondary mb-2">Display Name</label>
+                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Display Name</label>
                 <div className="flex gap-2">
                   <input 
                     type="text" 
                     value={displayName} 
                     onChange={e => setDisplayName(e.target.value)}
                     disabled={!isEditingProfile}
-                    className="flex-1 bg-gray-800 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary disabled:bg-gray-700 disabled:text-dark-text-secondary"
+                    className="flex-1 bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary disabled:bg-gray-700 disabled:text-dark-text-secondary text-sm"
                   />
                   {isEditingProfile ? (
-                    <div className="flex gap-2">
+                    <div className="flex gap-1.5">
                       <button 
                         onClick={updateUserProfile}
                         disabled={loading}
-                        className="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-brand-secondary disabled:opacity-50"
+                        className="px-3 py-2 bg-brand-primary text-white rounded-md hover:bg-brand-secondary disabled:opacity-50 text-xs"
                       >
                         Save
                       </button>
@@ -239,7 +239,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                           setIsEditingProfile(false);
                           setDisplayName(user.displayName || '');
                         }}
-                        className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                        className="px-3 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 text-xs"
                       >
                         Cancel
                       </button>
@@ -247,7 +247,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                   ) : (
                     <button 
                       onClick={() => setIsEditingProfile(true)}
-                      className="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-brand-secondary"
+                      className="px-3 py-2 bg-brand-primary text-white rounded-md hover:bg-brand-secondary text-xs"
                     >
                       Edit
                     </button>
@@ -256,51 +256,51 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-dark-border">
+            <div className="pt-3 border-t border-dark-border">
               <button 
                 onClick={() => setIsChangingPassword(!isChangingPassword)}
-                className="text-brand-primary hover:text-brand-secondary font-medium"
+                className="text-brand-primary hover:text-brand-secondary font-medium text-sm"
               >
                 Change Password
               </button>
             </div>
 
             {isChangingPassword && (
-              <div className="bg-gray-800 rounded-lg p-4 space-y-4">
+              <div className="bg-gray-800 rounded-md p-3 space-y-3">
                 <div>
-                  <label className="block text-sm font-medium text-dark-text-secondary mb-2">Current Password</label>
+                  <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Current Password</label>
                   <input 
                     type="password" 
                     value={currentPassword} 
                     onChange={e => setCurrentPassword(e.target.value)}
-                    className="w-full bg-gray-700 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                    className="w-full bg-gray-700 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                   />
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-medium text-dark-text-secondary mb-2">New Password</label>
+                    <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">New Password</label>
                     <input 
                       type="password" 
                       value={newPassword} 
                       onChange={e => setNewPassword(e.target.value)}
-                      className="w-full bg-gray-700 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                      className="w-full bg-gray-700 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-dark-text-secondary mb-2">Confirm New Password</label>
+                    <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Confirm New Password</label>
                     <input 
                       type="password" 
                       value={confirmPassword} 
                       onChange={e => setConfirmPassword(e.target.value)}
-                      className="w-full bg-gray-700 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                      className="w-full bg-gray-700 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                     />
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-1.5">
                   <button 
                     onClick={changePassword}
                     disabled={loading || !currentPassword || !newPassword || !confirmPassword}
-                    className="px-4 py-2 bg-brand-primary text-white rounded-lg hover:bg-brand-secondary disabled:opacity-50"
+                    className="px-3 py-2 bg-brand-primary text-white rounded-md hover:bg-brand-secondary disabled:opacity-50 text-xs"
                   >
                     Update Password
                   </button>
@@ -311,7 +311,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                       setNewPassword('');
                       setConfirmPassword('');
                     }}
-                    className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+                    className="px-3 py-2 bg-gray-600 text-white rounded-md hover:bg-gray-700 text-xs"
                   >
                     Cancel
                   </button>
@@ -322,16 +322,16 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
         </div>
 
         {/* Preferences Section */}
-        <div className="bg-dark-card rounded-xl p-6 shadow-lg">
-          <h3 className="text-2xl font-bold text-white mb-6">Preferences</h3>
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-dark-card rounded-lg p-4 sm:p-5 shadow-lg">
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-4">Preferences</h3>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="block text-sm font-medium text-dark-text-secondary mb-2">Currency</label>
+                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Currency</label>
                 <select 
                   value={preferences.currency} 
                   onChange={e => setPreferences(prev => ({ ...prev, currency: e.target.value }))}
-                  className="w-full bg-gray-800 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                  className="w-full bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                 >
                   <option value="INR">₹ Indian Rupee</option>
                   <option value="USD">$ US Dollar</option>
@@ -340,11 +340,11 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-dark-text-secondary mb-2">Language</label>
+                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Language</label>
                 <select 
                   value={preferences.language} 
                   onChange={e => setPreferences(prev => ({ ...prev, language: e.target.value }))}
-                  className="w-full bg-gray-800 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                  className="w-full bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                 >
                   <option value="en">English</option>
                   <option value="hi">हिंदी</option>
@@ -353,11 +353,11 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                 </select>
               </div>
               <div>
-                <label className="block text-sm font-medium text-dark-text-secondary mb-2">Theme</label>
+                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Theme</label>
                 <select 
                   value={preferences.theme} 
                   onChange={e => setPreferences(prev => ({ ...prev, theme: e.target.value }))}
-                  className="w-full bg-gray-800 border-2 border-dark-border rounded-lg p-3 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary"
+                  className="w-full bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                 >
                   <option value="dark">Dark</option>
                   <option value="light">Light</option>
@@ -367,10 +367,10 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Notifications</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <h4 className="text-base font-semibold text-white mb-3">Notifications</h4>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {Object.entries(preferences.notifications).map(([key, value]) => (
-                  <label key={key} className="flex items-center gap-3 text-dark-text-primary">
+                  <label key={key} className="flex items-center gap-2.5 text-dark-text-primary">
                     <input 
                       type="checkbox" 
                       checked={value}
@@ -380,7 +380,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                       }))}
                       className="rounded border-dark-border bg-gray-800 text-brand-primary focus:ring-brand-primary"
                     />
-                    <span className="text-sm">
+                    <span className="text-xs">
                       {key === 'budgetAlerts' && 'Budget Alerts'}
                       {key === 'expenseReminders' && 'Expense Reminders'}
                       {key === 'taskDeadlines' && 'Task Deadlines'}
@@ -392,10 +392,10 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
             </div>
 
             <div>
-              <h4 className="text-lg font-semibold text-white mb-4">Privacy</h4>
-              <div className="space-y-3">
+              <h4 className="text-base font-semibold text-white mb-3">Privacy</h4>
+              <div className="space-y-2">
                 {Object.entries(preferences.privacy).map(([key, value]) => (
-                  <label key={key} className="flex items-center gap-3 text-dark-text-primary">
+                  <label key={key} className="flex items-center gap-2.5 text-dark-text-primary">
                     <input 
                       type="checkbox" 
                       checked={value}
@@ -405,7 +405,7 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
                       }))}
                       className="rounded border-dark-border bg-gray-800 text-brand-primary focus:ring-brand-primary"
                     />
-                    <span className="text-sm">
+                    <span className="text-xs">
                       {key === 'dataSharing' && 'Allow anonymous data sharing for app improvements'}
                       {key === 'analytics' && 'Enable usage analytics'}
                     </span>
@@ -414,11 +414,11 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
               </div>
             </div>
 
-            <div className="pt-4 border-t border-dark-border">
+            <div className="pt-3 border-t border-dark-border">
               <button 
                 onClick={() => savePreferences(preferences)}
                 disabled={loading}
-                className="bg-brand-primary hover:bg-brand-secondary text-white font-bold py-2 px-6 rounded-lg transition-colors disabled:opacity-50"
+                className="bg-brand-primary hover:bg-brand-secondary text-white font-bold py-2 px-4 rounded-md transition-colors disabled:opacity-50 text-sm"
               >
                 Save Preferences
               </button>
@@ -427,32 +427,32 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
         </div>
 
         {/* Data Management Section */}
-        <div className="bg-dark-card rounded-xl p-6 shadow-lg">
-          <h3 className="text-2xl font-bold text-white mb-6">Data Management</h3>
-          <div className="space-y-4">
-            <div className="flex items-center justify-between p-4 bg-gray-800 rounded-lg">
+        <div className="bg-dark-card rounded-lg p-4 sm:p-5 shadow-lg">
+          <h3 className="text-lg sm:text-xl font-bold text-white mb-4">Data Management</h3>
+          <div className="space-y-3">
+            <div className="flex items-center justify-between p-3 bg-gray-800 rounded-md">
               <div>
-                <h4 className="font-semibold text-white">Export Your Data</h4>
-                <p className="text-sm text-dark-text-secondary">Download all your data as a JSON file</p>
+                <h4 className="font-semibold text-white text-sm">Export Your Data</h4>
+                <p className="text-xs text-dark-text-secondary">Download all your data as a JSON file</p>
               </div>
               <button 
                 onClick={exportData}
                 disabled={loading}
-                className="bg-brand-primary hover:bg-brand-secondary text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+                className="bg-brand-primary hover:bg-brand-secondary text-white px-3 py-2 rounded-md transition-colors disabled:opacity-50 text-xs"
               >
                 Export Data
               </button>
             </div>
 
-            <div className="flex items-center justify-between p-4 bg-red-900/20 border border-red-800 rounded-lg">
+            <div className="flex items-center justify-between p-3 bg-red-900/20 border border-red-800 rounded-md">
               <div>
-                <h4 className="font-semibold text-red-400">Delete Account</h4>
-                <p className="text-sm text-red-300">Permanently delete your account and all associated data</p>
+                <h4 className="font-semibold text-red-400 text-sm">Delete Account</h4>
+                <p className="text-xs text-red-300">Permanently delete your account and all associated data</p>
               </div>
               <button 
                 onClick={deleteAccount}
                 disabled={loading}
-                className="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition-colors disabled:opacity-50"
+                className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-md transition-colors disabled:opacity-50 text-xs"
               >
                 Delete Account
               </button>
