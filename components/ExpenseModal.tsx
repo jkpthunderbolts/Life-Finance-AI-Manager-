@@ -15,7 +15,13 @@ const ExpenseModal: React.FC<{
     const [description, setDescription] = useState('');
     const [category, setCategory] = useState<ExpenseCategory>(EXPENSE_CATEGORIES[0]);
     const [amount, setAmount] = useState('');
-    const [accountId, setAccountId] = useState<string>(accounts[0]?.id || '');
+    const [accountId, setAccountId] = useState<string>(() => {
+        if (accounts.length > 0) {
+            const defaultAccount = accounts.find(acc => acc.isDefault);
+            return defaultAccount ? defaultAccount.id : accounts[0].id;
+        }
+        return '';
+    });
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [type, setType] = useState<'paid' | 'received'>('paid');
 
@@ -26,13 +32,17 @@ const ExpenseModal: React.FC<{
         setDate(new Date().toISOString().split('T')[0]);
         setType('paid');
         if(accounts.length > 0) {
-            setAccountId(accounts[0].id);
+            // Find default account first, otherwise use first account
+            const defaultAccount = accounts.find(acc => acc.isDefault);
+            setAccountId(defaultAccount ? defaultAccount.id : accounts[0].id);
         }
     };
 
     useEffect(() => {
         if (accounts.length > 0 && !accountId) {
-            setAccountId(accounts[0].id);
+            // Find default account first, otherwise use first account
+            const defaultAccount = accounts.find(acc => acc.isDefault);
+            setAccountId(defaultAccount ? defaultAccount.id : accounts[0].id);
         }
     }, [accounts, accountId]);
 

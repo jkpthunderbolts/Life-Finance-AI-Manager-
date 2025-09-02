@@ -285,34 +285,81 @@ const Accounts: React.FC<AccountsProps> = ({ user, accounts, setAccounts, expens
         }
     };
 
+    const setDefaultAccount = async (accountId: string) => {
+        try {
+            // First, remove default flag from all accounts
+            const batch = writeBatch(db);
+            accounts.forEach(account => {
+                if (account.isDefault) {
+                    const accountDocRef = doc(db, `users/${user.uid}/accounts`, account.id);
+                    batch.update(accountDocRef, { isDefault: false });
+                }
+            });
+            
+            // Set the selected account as default
+            const selectedAccountDocRef = doc(db, `users/${user.uid}/accounts`, accountId);
+            batch.update(selectedAccountDocRef, { isDefault: true });
+            
+            await batch.commit();
+            
+            // Update local state
+            setAccounts(prev => prev.map(acc => ({
+                ...acc,
+                isDefault: acc.id === accountId
+            })));
+        } catch (error) {
+            console.error("Error setting default account:", error);
+            alert("Failed to set default account. Please try again.");
+        }
+    };
+
     const totalBalance = useMemo(() => accounts.reduce((sum, acc) => sum + acc.balance, 0), [accounts]);
 
     return (
-        <div className="animate-fade-in space-y-3 sm:space-y-4">
+        <div className="animate-fade-in space-y-4 lg:space-y-5">
             <AccountModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} onAddAccount={addAccount} currency={currency} />
             {modifyingAccount && <ModifyBalanceModal isOpen={!!modifyingAccount} onClose={() => setModifyingAccount(null)} onSave={handleModifyBalance} account={modifyingAccount}/>}
             {analyzingAccount && <AnalysisModal isOpen={!!analyzingAccount} onClose={() => setAnalyzingAccount(null)} analysis={analysisResult} isLoading={isAnalysisLoading} accountName={analyzingAccount.name} />}
             
-            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 sm:gap-3">
-                <h2 className="text-lg sm:text-xl lg:text-2xl font-bold text-white">My Accounts</h2>
-                <button onClick={() => setIsModalOpen(true)} className="bg-brand-primary hover:bg-brand-secondary text-white font-semibold py-2 px-3 rounded-lg transition-colors flex items-center justify-center gap-1.5 text-sm min-h-[36px] touch-manipulation">
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" /></svg>
-                    <span className="hidden sm:inline">Add Account</span>
-                    <span className="sm:hidden">Add</span>
+            {/* Page Header */}
+            <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4">
+                <div>
+                    <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight">
+                        My Accounts 💳
+                    </h1>
+                    <p className="text-sm text-dark-text-secondary mt-1">
+                        Manage your financial accounts and balances
+                    </p>
+                </div>
+                <button 
+                    onClick={() => setIsModalOpen(true)} 
+                    className="bg-gradient-to-r from-brand-primary to-brand-secondary hover:from-brand-secondary hover:to-brand-primary text-white font-bold py-2.5 px-4 sm:px-5 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 text-sm min-h-[44px] touch-manipulation shadow-lg hover:shadow-xl transform hover:scale-105 active:scale-95"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 flex-shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                        <path fillRule="evenodd" d="M10 3a1 1 0 011 1v5h5a1 1 0 110 2h-5v5a1 1 0 11-2 0v-5H4a1 1 0 110-2h5V4a1 1 0 011-1z" clipRule="evenodd" />
+                    </svg>
+                    <span className="whitespace-nowrap">Add Account</span>
                 </button>
             </div>
 
-            <div className="bg-dark-card/40 rounded-lg p-3 shadow-md">
+            <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
                 <h3 className="text-xs font-semibold text-dark-text-secondary mb-1 uppercase tracking-wide">Total Balance</h3>
                 <p className="text-lg sm:text-xl lg:text-2xl font-bold text-white">{formatCurrency(totalBalance, currency)}</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {accounts.map(account => (
-                    <div key={account.id} className="bg-dark-card/40 rounded-lg p-3 shadow-md flex flex-col justify-between group hover:bg-dark-card/60 transition-all">
+                    <div key={account.id} className={`bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50 flex flex-col justify-between group hover:bg-dark-card/60 transition-all ${account.isDefault ? 'ring-2 ring-brand-primary/50' : ''}`}>
                         <div className="flex justify-between items-start">
                              <div className="min-w-0 flex-1">
-                                <p className="text-sm sm:text-base font-bold text-white truncate">{account.name}</p>
+                                <div className="flex items-center gap-2">
+                                    <p className="text-sm sm:text-base font-bold text-white truncate">{account.name}</p>
+                                    {account.isDefault && (
+                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-xs font-medium bg-brand-primary/20 text-brand-primary border border-brand-primary/30">
+                                            Default
+                                        </span>
+                                    )}
+                                </div>
                                 <p className="text-xs sm:text-sm font-semibold text-brand-light mt-0.5">{formatCurrency(account.balance, currency)}</p>
                             </div>
                             <button onClick={() => deleteAccount(account.id)} className="text-gray-500 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1 touch-manipulation ml-2">
@@ -320,8 +367,11 @@ const Accounts: React.FC<AccountsProps> = ({ user, accounts, setAccounts, expens
                             </button>
                         </div>
                         <div className="flex gap-1.5 mt-2.5 pt-2.5 border-t border-dark-border">
-                             <button onClick={() => setModifyingAccount(account)} className="flex-1 text-xs py-1.5 px-2 rounded-md bg-dark-border hover:bg-gray-600 transition-colors touch-manipulation">Modify</button>
-                             <button onClick={() => handleAnalyze(account)} className="flex-1 text-xs py-1.5 px-2 rounded-md bg-indigo-600 hover:bg-indigo-700 transition-colors touch-manipulation">Analyze</button>
+                             <button onClick={() => setModifyingAccount(account)} className="flex-1 text-xs py-2 px-3 rounded-lg bg-dark-border/50 hover:bg-dark-border text-white transition-all duration-200 touch-manipulation">Modify</button>
+                             <button onClick={() => handleAnalyze(account)} className="flex-1 text-xs py-2 px-3 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-400 border border-indigo-500/30 transition-all duration-200 touch-manipulation">Analyze</button>
+                             {!account.isDefault && (
+                                <button onClick={() => setDefaultAccount(account.id)} className="flex-1 text-xs py-2 px-3 rounded-lg bg-brand-primary/20 hover:bg-brand-primary/30 text-brand-primary border border-brand-primary/30 transition-all duration-200 touch-manipulation">Set Default</button>
+                             )}
                         </div>
                     </div>
                 ))}

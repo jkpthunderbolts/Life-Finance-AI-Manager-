@@ -11,6 +11,7 @@ export interface Account {
   name: string;
   balance: number;
   initialBalance: number; // Store the initial balance when account was created
+  isDefault?: boolean; // Flag to indicate if this is the default account for transactions
 }
 
 export const EXPENSE_CATEGORIES = [
@@ -60,19 +61,24 @@ export interface Income {
   description?: string;
 }
 
-export interface ClothingItem {
-  id: string;
-  name: string;
-  category: 'Top' | 'Bottom' | 'Outerwear' | 'Shoes' | 'Accessory';
-  imageData: string; // base64
-}
-
 export type TaskStatus = 'todo' | 'inprogress' | 'done';
 
 export interface Task {
   id: string;
   text: string;
   status: TaskStatus;
+  description?: string;
+  priority: 'low' | 'medium' | 'high';
+  createdAt: Date | string;
+  updatedAt: Date | string;
+  comments: TaskComment[];
+}
+
+export interface TaskComment {
+  id: string;
+  text: string;
+  createdAt: Date | string;
+  author: string; // user email or name
 }
 
 export interface ChatMessage {
@@ -83,18 +89,6 @@ export interface ChatMessage {
 
 export interface UserPreferences {
   currency: string;
-  language: string;
-  theme: string;
-  notifications: {
-    budgetAlerts: boolean;
-    expenseReminders: boolean;
-    taskDeadlines: boolean;
-    weeklyReports: boolean;
-  };
-  privacy: {
-    dataSharing: boolean;
-    analytics: boolean;
-  };
 }
 
 export interface OverallBudget {

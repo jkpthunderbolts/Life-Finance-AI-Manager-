@@ -1,5 +1,5 @@
 import { GoogleGenAI, GenerateContentResponse, Content } from "@google/genai";
-import { ClothingItem, ChatMessage, Account, Expense } from "../types";
+import { ChatMessage, Account, Expense } from "../types";
 
 const apiKey = import.meta.env.VITE_GEMINI_API_KEY;
 
@@ -40,9 +40,6 @@ const dataToTextSummary = (data: any): string => {
         const inprogress = data.tasks.filter((t: any) => t.status === 'inprogress').length;
         summary += `Tasks: ${todo} to do, ${inprogress} in progress.\n\n`;
     }
-    if (data.wardrobe?.length) {
-        summary += `Wardrobe: ${data.wardrobe.length} items.\n\n`;
-    }
     if(data.userImage) {
         summary += `The user has provided a photo of themselves for personalization.\n`;
     }
@@ -82,54 +79,6 @@ export async function generateCaptionForImage(base64Image: string): Promise<stri
         console.error("Gemini API error in generateCaptionForImage:", error);
         throw new Error("Failed to communicate with the AI for captioning.");
     }
-}
-
-
-export async function getOutfitSuggestion(occasion: string, wardrobeItems: ClothingItem[], userImageBase64: string): Promise<string> {
-  if (!apiKey) {
-    return Promise.resolve("API Key not configured.");
-  }
-  
-  const userImagePart = { inlineData: { mimeType: 'image/jpeg', data: userImageBase64 } };
-
-  const clothingParts = wardrobeItems.map(item => [
-      { inlineData: { mimeType: 'image/png', data: item.imageData.split(',')[1] } },
-      { text: `Item name: ${item.name}, Category: ${item.category}` }
-  ]).flat();
-
-  const prompt = `
-    Analyze the user's photo to understand their style. Then, look at their wardrobe items provided.
-    Suggest a stylish and coherent outfit for the following occasion: "${occasion}".
-    Explain why the chosen items work well together and for the user.
-    List the names of the items for the final outfit.
-  `;
-  
-  const contents = {
-      parts: [
-          { text: "This is a photo of me:"},
-          userImagePart,
-          { text: "This is my wardrobe:"},
-          ...clothingParts,
-          { text: prompt }
-      ]
-  };
-
-  try {
-    const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
-      contents: contents,
-      config: {
-        temperature: 0.7,
-        topP: 1,
-        topK: 32,
-        maxOutputTokens: 512,
-      },
-    });
-    return response.text || "Could not generate outfit suggestion";
-  } catch (error) {
-    console.error("Gemini API error in getOutfitSuggestion:", error);
-    throw new Error("Failed to communicate with the AI. Please try again later.");
-  }
 }
 
 

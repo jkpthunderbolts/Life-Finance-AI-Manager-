@@ -6,9 +6,7 @@ export enum Tab {
   Accounts = 'Accounts',
   Transactions = 'Transactions',
   Analysis = 'Analysis',
-  Wardrobe = 'Wardrobe',
   Tasks = 'Tasks',
-  Planner = 'Planner',
   Settings = 'Settings',
 }
 
@@ -21,18 +19,18 @@ const WalletIcon = () => (
 const ChartBarIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>
 );
-const ShirtIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18.364 5.636l-3.536 3.536m0 0a5 5 0 10-7.07 0l-3.537-3.536m14.142 0a5 5 0 11-7.07 0l3.536-3.536zM9 17v-2m6 2v-2m-6 0h.01M15 15h.01M9 12h.01M15 12h.01M9 9h.01M15 9h.01" /></svg>
-);
 const ClipboardIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" /></svg>
-);
-const CalendarIcon = () => (
-    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
 );
 const CreditCardIcon = () => (
     <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
       <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+    </svg>
+);
+
+const BankIcon = () => (
+    <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+      <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
     </svg>
 );
 
@@ -45,11 +43,9 @@ const SettingsIcon = () => (
 
 export const TABS: TabInfo[] = [
   { id: Tab.Dashboard, label: 'Dashboard', icon: <HomeIcon /> },
-  { id: Tab.Accounts, label: 'Accounts', icon: <CreditCardIcon /> },
+  { id: Tab.Accounts, label: 'Accounts', icon: <BankIcon /> },
   { id: Tab.Transactions, label: 'Transactions', icon: <WalletIcon /> },
   { id: Tab.Analysis, label: 'Analysis', icon: <ChartBarIcon /> },
-  { id: Tab.Wardrobe, label: 'Wardrobe', icon: <ShirtIcon /> },
   { id: Tab.Tasks, label: 'Tasks', icon: <ClipboardIcon /> },
-  { id: Tab.Planner, label: 'Planner', icon: <CalendarIcon /> },
   { id: Tab.Settings, label: 'Settings', icon: <SettingsIcon /> },
 ];

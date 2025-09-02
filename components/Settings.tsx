@@ -2,21 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { User, updateProfile, updatePassword, EmailAuthProvider, reauthenticateWithCredential } from 'firebase/auth';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db } from '../services/firebase';
+import { useUserPreferences } from '../hooks/useUserPreferences';
 
 interface UserPreferences {
   currency: string;
-  language: string;
-  theme: string;
-  notifications: {
-    budgetAlerts: boolean;
-    expenseReminders: boolean;
-    taskDeadlines: boolean;
-    weeklyReports: boolean;
-  };
-  privacy: {
-    dataSharing: boolean;
-    analytics: boolean;
-  };
 }
 
 interface SettingsProps {
@@ -24,22 +13,7 @@ interface SettingsProps {
 }
 
 const Settings: React.FC<SettingsProps> = ({ user }) => {
-  const [preferences, setPreferences] = useState<UserPreferences>({
-    currency: 'INR',
-    language: 'en',
-    theme: 'dark',
-    notifications: {
-      budgetAlerts: true,
-      expenseReminders: true,
-      taskDeadlines: true,
-      weeklyReports: false,
-    },
-    privacy: {
-      dataSharing: false,
-      analytics: true,
-    },
-  });
-
+  const { preferences, updatePreferences } = useUserPreferences(user);
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [displayName, setDisplayName] = useState(user.displayName || '');
@@ -48,26 +22,10 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    fetchPreferences();
-  }, [user]);
-
-  const fetchPreferences = async () => {
-    try {
-      const prefsDoc = await getDoc(doc(db, `users/${user.uid}/preferences/settings`));
-      if (prefsDoc.exists()) {
-        setPreferences({ ...preferences, ...prefsDoc.data() });
-      }
-    } catch (error) {
-      console.error("Error fetching preferences:", error);
-    }
-  };
-
-  const savePreferences = async (newPrefs: UserPreferences) => {
+  const savePreferences = async (newPrefs: Partial<UserPreferences>) => {
     try {
       setLoading(true);
-      await setDoc(doc(db, `users/${user.uid}/preferences/settings`), newPrefs);
-      setPreferences(newPrefs);
+      await updatePreferences(newPrefs);
       alert("Preferences saved successfully!");
     } catch (error) {
       console.error("Error saving preferences:", error);
@@ -136,15 +94,18 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
   const exportData = async () => {
     try {
       setLoading(true);
-      // Collect all user data
+      // Collect user profile and preferences data
       const userData = {
         profile: {
           email: user.email,
           displayName: user.displayName,
           createdAt: user.metadata.creationTime,
         },
-        preferences,
+        preferences: {
+          currency: preferences.currency,
+        },
         exportedAt: new Date().toISOString(),
+        note: "This export contains your profile information and preferences. Your financial data (accounts, transactions, tasks) is stored securely in the cloud and can be accessed anytime by logging in.",
       };
 
       // Create and download JSON file
@@ -153,11 +114,11 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
       const url = URL.createObjectURL(dataBlob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = `ai-life-manager-data-${new Date().toISOString().split('T')[0]}.json`;
+      link.download = `ai-life-manager-profile-${new Date().toISOString().split('T')[0]}.json`;
       link.click();
       URL.revokeObjectURL(url);
       
-      alert("Data exported successfully!");
+      alert("Profile data exported successfully!");
     } catch (error) {
       console.error("Error exporting data:", error);
       alert("Failed to export data. Please try again.");
@@ -197,12 +158,22 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
   };
 
   return (
-    <div className="animate-fade-in max-w-4xl mx-auto">
-      <h2 className="text-2xl sm:text-3xl font-extrabold text-white mb-5">Settings</h2>
+    <div className="animate-fade-in space-y-4 lg:space-y-5">
+      {/* Page Header */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 sm:gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white leading-tight">
+            Settings ⚙️
+          </h1>
+          <p className="text-sm text-dark-text-secondary mt-1">
+            Manage your account and preferences
+          </p>
+        </div>
+      </div>
 
-      <div className="space-y-5">
+      <div className="space-y-4 lg:space-y-5">
         {/* Profile Section */}
-        <div className="bg-dark-card rounded-lg p-4 sm:p-5 shadow-lg">
+        <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
           <h3 className="text-lg sm:text-xl font-bold text-white mb-4">Profile</h3>
           <div className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -322,125 +293,48 @@ const Settings: React.FC<SettingsProps> = ({ user }) => {
         </div>
 
         {/* Preferences Section */}
-        <div className="bg-dark-card rounded-lg p-4 sm:p-5 shadow-lg">
+        <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
           <h3 className="text-lg sm:text-xl font-bold text-white mb-4">Preferences</h3>
           <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Currency</label>
                 <select 
                   value={preferences.currency} 
-                  onChange={e => setPreferences(prev => ({ ...prev, currency: e.target.value }))}
+                  onChange={e => savePreferences({ currency: e.target.value })}
                   className="w-full bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
                 >
                   <option value="INR">₹ Indian Rupee</option>
                   <option value="USD">$ US Dollar</option>
                   <option value="EUR">€ Euro</option>
                   <option value="GBP">£ British Pound</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Language</label>
-                <select 
-                  value={preferences.language} 
-                  onChange={e => setPreferences(prev => ({ ...prev, language: e.target.value }))}
-                  className="w-full bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
-                >
-                  <option value="en">English</option>
-                  <option value="hi">हिंदी</option>
-                  <option value="es">Español</option>
-                  <option value="fr">Français</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-dark-text-secondary mb-1.5">Theme</label>
-                <select 
-                  value={preferences.theme} 
-                  onChange={e => setPreferences(prev => ({ ...prev, theme: e.target.value }))}
-                  className="w-full bg-gray-800 border-2 border-dark-border rounded-md p-2.5 text-dark-text-primary focus:outline-none focus:ring-2 focus:ring-brand-primary text-sm"
-                >
-                  <option value="dark">Dark</option>
-                  <option value="light">Light</option>
-                  <option value="auto">Auto</option>
+                  <option value="JPY">¥ Japanese Yen</option>
+                  <option value="CAD">$ Canadian Dollar</option>
+                  <option value="AUD">$ Australian Dollar</option>
                 </select>
               </div>
             </div>
-
-            <div>
-              <h4 className="text-base font-semibold text-white mb-3">Notifications</h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {Object.entries(preferences.notifications).map(([key, value]) => (
-                  <label key={key} className="flex items-center gap-2.5 text-dark-text-primary">
-                    <input 
-                      type="checkbox" 
-                      checked={value}
-                      onChange={e => setPreferences(prev => ({
-                        ...prev,
-                        notifications: { ...prev.notifications, [key]: e.target.checked }
-                      }))}
-                      className="rounded border-dark-border bg-gray-800 text-brand-primary focus:ring-brand-primary"
-                    />
-                    <span className="text-xs">
-                      {key === 'budgetAlerts' && 'Budget Alerts'}
-                      {key === 'expenseReminders' && 'Expense Reminders'}
-                      {key === 'taskDeadlines' && 'Task Deadlines'}
-                      {key === 'weeklyReports' && 'Weekly Reports'}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h4 className="text-base font-semibold text-white mb-3">Privacy</h4>
-              <div className="space-y-2">
-                {Object.entries(preferences.privacy).map(([key, value]) => (
-                  <label key={key} className="flex items-center gap-2.5 text-dark-text-primary">
-                    <input 
-                      type="checkbox" 
-                      checked={value}
-                      onChange={e => setPreferences(prev => ({
-                        ...prev,
-                        privacy: { ...prev.privacy, [key]: e.target.checked }
-                      }))}
-                      className="rounded border-dark-border bg-gray-800 text-brand-primary focus:ring-brand-primary"
-                    />
-                    <span className="text-xs">
-                      {key === 'dataSharing' && 'Allow anonymous data sharing for app improvements'}
-                      {key === 'analytics' && 'Enable usage analytics'}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-3 border-t border-dark-border">
-              <button 
-                onClick={() => savePreferences(preferences)}
-                disabled={loading}
-                className="bg-brand-primary hover:bg-brand-secondary text-white font-bold py-2 px-4 rounded-md transition-colors disabled:opacity-50 text-sm"
-              >
-                Save Preferences
-              </button>
+            <div className="text-xs text-dark-text-secondary">
+              Currency setting affects how amounts are displayed throughout the app.
             </div>
           </div>
         </div>
 
         {/* Data Management Section */}
-        <div className="bg-dark-card rounded-lg p-4 sm:p-5 shadow-lg">
+        <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
           <h3 className="text-lg sm:text-xl font-bold text-white mb-4">Data Management</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-gray-800 rounded-md">
               <div>
-                <h4 className="font-semibold text-white text-sm">Export Your Data</h4>
-                <p className="text-xs text-dark-text-secondary">Download all your data as a JSON file</p>
+                <h4 className="font-semibold text-white text-sm">Export Profile Data</h4>
+                <p className="text-xs text-dark-text-secondary">Download your profile and preferences as a JSON file</p>
               </div>
               <button 
                 onClick={exportData}
                 disabled={loading}
                 className="bg-brand-primary hover:bg-brand-secondary text-white px-3 py-2 rounded-md transition-colors disabled:opacity-50 text-xs"
               >
-                Export Data
+                Export Profile
               </button>
             </div>
 

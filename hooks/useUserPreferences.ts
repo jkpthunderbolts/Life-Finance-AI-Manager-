@@ -6,18 +6,6 @@ import { UserPreferences } from '../types';
 
 const defaultPreferences: UserPreferences = {
   currency: 'INR',
-  language: 'en',
-  theme: 'dark',
-  notifications: {
-    budgetAlerts: true,
-    expenseReminders: true,
-    taskDeadlines: true,
-    weeklyReports: false,
-  },
-  privacy: {
-    dataSharing: false,
-    analytics: true,
-  },
 };
 
 export const useUserPreferences = (user: User | null) => {
