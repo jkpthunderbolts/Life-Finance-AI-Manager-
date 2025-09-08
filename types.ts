@@ -40,6 +40,7 @@ export interface Expense {
   amount: number;
   date: string;
   type: 'paid' | 'received'; // New field to distinguish expenses vs income
+  typeCategory: 'needs' | 'wants'; // New field to categorize as needs or wants
 }
 
 export interface Budget {

@@ -18,14 +18,22 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
   const [selectedAccount, setSelectedAccount] = useState<string>('all');
   const [timeRange, setTimeRange] = useState<'week' | 'month' | 'year' | 'all'>('month');
   const [chartView, setChartView] = useState<'daily' | 'weekly' | 'monthly'>('daily');
+  const [needsWantsFilter, setNeedsWantsFilter] = useState<'all' | 'needs' | 'wants'>('all');
 
-  // Filter expenses based on selected account and time range
+  // Filter expenses based on selected account, time range, and needs/wants
   const filteredExpenses = useMemo(() => {
     let filtered = expenses;
     
     // Filter by account
     if (selectedAccount !== 'all') {
       filtered = filtered.filter(expense => expense.accountId === selectedAccount);
+    }
+    
+    // Filter by needs/wants (only applies to expenses)
+    if (needsWantsFilter !== 'all') {
+      filtered = filtered.filter(expense => 
+        expense.type === 'received' || expense.typeCategory === needsWantsFilter
+      );
     }
     
     // Filter by time range
@@ -47,7 +55,7 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
     }
     
     return filtered.filter(expense => new Date(expense.date) >= startDate);
-  }, [expenses, selectedAccount, timeRange]);
+  }, [expenses, selectedAccount, timeRange, needsWantsFilter]);
 
   // Separate income and expenses based on transaction type
   const income = useMemo(() => {
@@ -71,6 +79,23 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
 
   // Enhanced financial metrics
   const savingsRate = totalIncome > 0 ? (netSavings / totalIncome) * 100 : 0;
+
+  // Needs vs Wants breakdown
+  const needsWantsBreakdown = useMemo(() => {
+    const needs = spending.filter(expense => expense.typeCategory === 'needs');
+    const wants = spending.filter(expense => expense.typeCategory === 'wants');
+    
+    const needsTotal = needs.reduce((sum, expense) => sum + expense.amount, 0);
+    const wantsTotal = wants.reduce((sum, expense) => sum + expense.amount, 0);
+    
+    return {
+      needs: { count: needs.length, total: needsTotal },
+      wants: { count: wants.length, total: wantsTotal },
+      total: needsTotal + wantsTotal,
+      needsPercentage: totalExpenses > 0 ? (needsTotal / totalExpenses) * 100 : 0,
+      wantsPercentage: totalExpenses > 0 ? (wantsTotal / totalExpenses) * 100 : 0
+    };
+  }, [spending, totalExpenses]);
   
   // Calculate actual days with transactions for accurate daily averages
   const getUniqueDaysWithTransactions = (transactions: Expense[]) => {
@@ -205,7 +230,7 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
       <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
         <div className="flex flex-col gap-2.5 sm:gap-3">
           <h3 className="text-sm font-semibold text-white">Filters</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
             <div className="w-full">
               <label className="block text-xs text-dark-text-secondary mb-1">Account</label>
               <select
@@ -230,6 +255,18 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
                 <option value="month">Last 30 Days</option>
                 <option value="year">Last Year</option>
                 <option value="all">All Time</option>
+              </select>
+            </div>
+            <div className="w-full">
+              <label className="block text-xs text-dark-text-secondary mb-1">Type Category</label>
+              <select
+                value={needsWantsFilter}
+                onChange={(e) => setNeedsWantsFilter(e.target.value as 'all' | 'needs' | 'wants')}
+                className="w-full bg-dark-bg/50 border border-dark-border rounded-lg p-2 text-white text-xs focus:outline-none focus:ring-2 focus:ring-brand-primary focus:border-brand-primary transition-all min-h-[36px] sm:min-h-[32px]"
+              >
+                <option value="all">All Types</option>
+                <option value="needs">🏠 Needs Only</option>
+                <option value="wants">🛍️ Wants Only</option>
               </select>
             </div>
             <div className="w-full sm:col-span-2 lg:col-span-1">
@@ -306,6 +343,37 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
           </p>
         </div>
       </div>
+
+      {/* Needs vs Wants Summary Cards */}
+      {needsWantsFilter === 'all' && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+          <div className="bg-gradient-to-br from-blue-500/20 to-blue-600/10 border border-blue-500/20 rounded-lg p-2.5 sm:p-3 shadow-md backdrop-blur-sm">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-semibold text-blue-100 uppercase tracking-wide">Needs Spending</h3>
+              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-blue-500/20 rounded-md flex items-center justify-center flex-shrink-0">
+                <span className="text-blue-400 text-xs">🏠</span>
+              </div>
+            </div>
+            <p className="text-base sm:text-lg lg:text-xl font-bold text-white">{formatCurrency(needsWantsBreakdown.needs.total, currency)}</p>
+            <p className="text-xs text-blue-200/70 mt-0.5">
+              {needsWantsBreakdown.needs.count} transactions • {needsWantsBreakdown.needsPercentage.toFixed(1)}% of expenses
+            </p>
+          </div>
+          
+          <div className="bg-gradient-to-br from-purple-500/20 to-purple-600/10 border border-purple-500/20 rounded-lg p-2.5 sm:p-3 shadow-md backdrop-blur-sm">
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xs font-semibold text-purple-100 uppercase tracking-wide">Wants Spending</h3>
+              <div className="w-5 h-5 sm:w-6 sm:h-6 bg-purple-500/20 rounded-md flex items-center justify-center flex-shrink-0">
+                <span className="text-purple-400 text-xs">🛍️</span>
+              </div>
+            </div>
+            <p className="text-base sm:text-lg lg:text-xl font-bold text-white">{formatCurrency(needsWantsBreakdown.wants.total, currency)}</p>
+            <p className="text-xs text-purple-200/70 mt-0.5">
+              {needsWantsBreakdown.wants.count} transactions • {needsWantsBreakdown.wantsPercentage.toFixed(1)}% of expenses
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Daily Expense Chart - Your Main Request */}
       <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
@@ -428,6 +496,173 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
         </div>
       )}
 
+      {/* Needs vs Wants Chart */}
+      {needsWantsFilter === 'all' && needsWantsBreakdown.total > 0 && (
+        <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2.5 sm:mb-3">
+            <h3 className="text-sm font-bold text-white mb-1 sm:mb-0">Needs vs Wants Distribution</h3>
+            <div className="text-xs text-dark-text-secondary">
+              Total: {formatCurrency(needsWantsBreakdown.total, currency)}
+            </div>
+          </div>
+          <div className="h-52 sm:h-60 lg:h-64 xl:h-72 chart-container">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={[
+                    { name: 'Needs', value: needsWantsBreakdown.needs.total, color: '#3B82F6' },
+                    { name: 'Wants', value: needsWantsBreakdown.wants.total, color: '#8B5CF6' }
+                  ]}
+                  cx="50%"
+                  cy="50%"
+                  labelLine={true}
+                  label={({ name, percent }) => `${name} ${((percent || 0) * 100).toFixed(0)}%`}
+                  outerRadius={80}
+                  fill="#8884d8"
+                  dataKey="value"
+                >
+                  <Cell fill="#3B82F6" />
+                  <Cell fill="#8B5CF6" />
+                </Pie>
+                <Tooltip 
+                  formatter={(value: number) => [formatCurrency(value, currency), 'Amount']} 
+                  contentStyle={{ 
+                    backgroundColor: '#1F2937', 
+                    border: '1px solid #374151',
+                    borderRadius: '6px',
+                    fontSize: '12px'
+                  }}
+                />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      )}
+
+      {/* Needs vs Wants Trends Chart */}
+      {needsWantsFilter === 'all' && (
+        <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-2.5 sm:mb-3">
+            <h3 className="text-sm font-bold text-white mb-1 sm:mb-0">Needs vs Wants Trends</h3>
+            <div className="text-xs text-dark-text-secondary">
+              Spending breakdown over time
+            </div>
+          </div>
+          <div className="h-52 sm:h-60 lg:h-64 xl:h-72 chart-container">
+            {(() => {
+              // Calculate needs vs wants trends over time
+              const trendsData: { [key: string]: { needs: number; wants: number } } = {};
+              
+              spending.forEach(expense => {
+                const date = new Date(expense.date);
+                let key: string;
+                
+                switch (chartView) {
+                  case 'daily':
+                    key = date.toISOString().split('T')[0];
+                    break;
+                  case 'weekly':
+                    const weekStart = new Date(date);
+                    weekStart.setDate(date.getDate() - date.getDay());
+                    key = weekStart.toISOString().split('T')[0];
+                    break;
+                  case 'monthly':
+                    key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                    break;
+                  default:
+                    key = date.toISOString().split('T')[0];
+                }
+                
+                if (!trendsData[key]) {
+                  trendsData[key] = { needs: 0, wants: 0 };
+                }
+                
+                if (expense.typeCategory === 'needs') {
+                  trendsData[key].needs += expense.amount;
+                } else if (expense.typeCategory === 'wants') {
+                  trendsData[key].wants += expense.amount;
+                }
+              });
+
+              const chartData = Object.entries(trendsData)
+                .map(([date, data]) => ({ date, needs: data.needs, wants: data.wants }))
+                .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+              return chartData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chartData} margin={{ top: 10, right: 15, bottom: 10, left: 10 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" opacity={0.3} />
+                    <XAxis 
+                      dataKey="date" 
+                      stroke="#9CA3AF" 
+                      tickFormatter={(value) => {
+                        if (chartView === 'daily') {
+                          return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                        } else if (chartView === 'weekly') {
+                          return new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                        } else {
+                          return new Date(value).toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+                        }
+                      }}
+                      fontSize={10}
+                      height={40}
+                    />
+                    <YAxis 
+                      stroke="#9CA3AF" 
+                      tickFormatter={(val) => formatCurrency(val, currency)}
+                      fontSize={10}
+                      width={60}
+                    />
+                    <Tooltip 
+                      formatter={(value: number, name: string) => [formatCurrency(value, currency), name === 'needs' ? 'Needs' : 'Wants']} 
+                      labelFormatter={(label) => new Date(label).toLocaleDateString('en-US', { 
+                        weekday: 'long', 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                      })}
+                      contentStyle={{ 
+                        backgroundColor: '#1F2937', 
+                        border: '1px solid #374151',
+                        borderRadius: '6px',
+                        color: '#F9FAFB',
+                        fontSize: '12px'
+                      }}
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="needs" 
+                      stackId="1"
+                      stroke="#3B82F6" 
+                      fill="#3B82F6" 
+                      fillOpacity={0.6}
+                      strokeWidth={2}
+                    />
+                    <Area 
+                      type="monotone" 
+                      dataKey="wants" 
+                      stackId="1"
+                      stroke="#8B5CF6" 
+                      fill="#8B5CF6" 
+                      fillOpacity={0.6}
+                      strokeWidth={2}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex flex-col items-center justify-center h-full text-gray-400">
+                  <svg className="w-10 h-10 sm:w-12 sm:h-12 mb-3 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                  </svg>
+                  <p className="text-sm font-medium">No needs/wants data available</p>
+                  <p className="text-xs mt-1">Add some expenses to see the trends</p>
+                </div>
+              );
+            })()}
+          </div>
+        </div>
+      )}
+
       {/* Enhanced Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3">
         {/* Expenses Chart */}
@@ -530,31 +765,64 @@ const Analysis: React.FC<AnalysisProps> = ({ expenses, accounts, currency }) => 
       </div>
 
       {/* Financial Insights Section */}
-      {peakSpendingAnalysis && (
+      {(peakSpendingAnalysis || needsWantsFilter === 'all') && (
         <div className="bg-dark-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-5 shadow-lg border border-dark-border/50">
           <h3 className="text-sm font-bold text-white mb-2.5 sm:mb-3">Financial Insights</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3">
-            <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
-              <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Peak Spending Day</h4>
-              <p className="text-base sm:text-lg font-bold text-white">{peakSpendingAnalysis.peakDay.day}</p>
-              <p className="text-sm text-dark-text-secondary">
-                {formatCurrency(peakSpendingAnalysis.peakDay.amount, currency)}
-              </p>
-            </div>
-            <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
-              <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Top Spending Category</h4>
-              <p className="text-base sm:text-lg font-bold text-white">{peakSpendingAnalysis.topCategory.name}</p>
-              <p className="text-sm text-dark-text-secondary">
-                {formatCurrency(peakSpendingAnalysis.topCategory.amount, currency)}
-              </p>
-            </div>
-            <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
-              <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Average Daily Spending</h4>
-              <p className="text-base sm:text-lg font-bold text-white">
-                {formatCurrency(peakSpendingAnalysis.averageDailySpending, currency)}
-              </p>
-              <p className="text-sm text-dark-text-secondary">Per active day</p>
-            </div>
+            {peakSpendingAnalysis && (
+              <>
+                <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
+                  <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Peak Spending Day</h4>
+                  <p className="text-base sm:text-lg font-bold text-white">{peakSpendingAnalysis.peakDay.day}</p>
+                  <p className="text-sm text-dark-text-secondary">
+                    {formatCurrency(peakSpendingAnalysis.peakDay.amount, currency)}
+                  </p>
+                </div>
+                <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
+                  <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Top Spending Category</h4>
+                  <p className="text-base sm:text-lg font-bold text-white">{peakSpendingAnalysis.topCategory.name}</p>
+                  <p className="text-sm text-dark-text-secondary">
+                    {formatCurrency(peakSpendingAnalysis.topCategory.amount, currency)}
+                  </p>
+                </div>
+                <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
+                  <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Average Daily Spending</h4>
+                  <p className="text-base sm:text-lg font-bold text-white">
+                    {formatCurrency(peakSpendingAnalysis.averageDailySpending, currency)}
+                  </p>
+                  <p className="text-sm text-dark-text-secondary">Per active day</p>
+                </div>
+              </>
+            )}
+            {needsWantsFilter === 'all' && needsWantsBreakdown.total > 0 && (
+              <>
+                <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
+                  <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Spending Balance</h4>
+                  <p className="text-base sm:text-lg font-bold text-white">
+                    {needsWantsBreakdown.needsPercentage > needsWantsBreakdown.wantsPercentage ? 'Needs Heavy' : 'Wants Heavy'}
+                  </p>
+                  <p className="text-sm text-dark-text-secondary">
+                    {needsWantsBreakdown.needsPercentage.toFixed(1)}% needs, {needsWantsBreakdown.wantsPercentage.toFixed(1)}% wants
+                  </p>
+                </div>
+                <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
+                  <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Average Transaction</h4>
+                  <p className="text-base sm:text-lg font-bold text-white">
+                    {formatCurrency(needsWantsBreakdown.total / (needsWantsBreakdown.needs.count + needsWantsBreakdown.wants.count), currency)}
+                  </p>
+                  <p className="text-sm text-dark-text-secondary">Per expense</p>
+                </div>
+                <div className="bg-dark-bg/30 rounded-lg p-2.5 sm:p-3">
+                  <h4 className="text-xs font-semibold text-dark-text-secondary mb-2">Savings Potential</h4>
+                  <p className="text-base sm:text-lg font-bold text-white">
+                    {needsWantsBreakdown.wantsPercentage > 30 ? 'High' : needsWantsBreakdown.wantsPercentage > 15 ? 'Medium' : 'Low'}
+                  </p>
+                  <p className="text-sm text-dark-text-secondary">
+                    Based on wants spending ({needsWantsBreakdown.wantsPercentage.toFixed(1)}%)
+                  </p>
+                </div>
+              </>
+            )}
           </div>
         </div>
       )}

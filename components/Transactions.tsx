@@ -25,6 +25,7 @@ const Transactions: React.FC<TransactionsProps> = ({
   const [filterCategory, setFilterCategory] = useState<'all' | string>('all');
   const [filterAccount, setFilterAccount] = useState<'all' | string>('all');
   const [filterMonth, setFilterMonth] = useState<'all' | 'current' | string>('all');
+  const [filterTypeCategory, setFilterTypeCategory] = useState<'all' | 'needs' | 'wants'>('all');
 
   // Get unique categories and accounts for filters
   const categories = useMemo(() => {
@@ -83,9 +84,13 @@ const Transactions: React.FC<TransactionsProps> = ({
         matchesMonth = expenseMonthKey === filterMonth;
       }
 
-      return matchesSearch && matchesType && matchesCategory && matchesAccount && matchesMonth;
+      // Type category filter (only applies to expenses)
+      const matchesTypeCategory = filterTypeCategory === 'all' || 
+        (expense.type === 'paid' ? expense.typeCategory === filterTypeCategory : true);
+
+      return matchesSearch && matchesType && matchesCategory && matchesAccount && matchesMonth && matchesTypeCategory;
     });
-  }, [expenses, searchTerm, filterType, filterCategory, filterAccount, filterMonth]);
+  }, [expenses, searchTerm, filterType, filterCategory, filterAccount, filterMonth, filterTypeCategory]);
 
   // Calculate totals for filtered expenses
   const totalExpenses = useMemo(() => {
@@ -208,7 +213,7 @@ const Transactions: React.FC<TransactionsProps> = ({
           </div>
           
           {/* Filters - Mobile Optimized */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             <select
               value={filterType}
               onChange={(e) => setFilterType(e.target.value as 'all' | 'paid' | 'received')}
@@ -253,13 +258,24 @@ const Transactions: React.FC<TransactionsProps> = ({
               ))}
             </select>
 
-            {(filterCategory !== 'all' || filterAccount !== 'all' || filterType !== 'all' || filterMonth !== 'all') && (
+            <select
+              value={filterTypeCategory}
+              onChange={(e) => setFilterTypeCategory(e.target.value as 'all' | 'needs' | 'wants')}
+              className="w-full px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-800/50 border border-gray-600/30 rounded-lg text-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-brand-primary min-h-[40px] sm:min-h-[44px]"
+            >
+              <option value="all">All Types</option>
+              <option value="needs">🏠 Needs</option>
+              <option value="wants">🛍️ Wants</option>
+            </select>
+
+            {(filterCategory !== 'all' || filterAccount !== 'all' || filterType !== 'all' || filterMonth !== 'all' || filterTypeCategory !== 'all') && (
               <button
                 onClick={() => {
                   setFilterCategory('all');
                   setFilterAccount('all');
                   setFilterType('all');
                   setFilterMonth('all');
+                  setFilterTypeCategory('all');
                 }}
                 className="w-full px-2.5 sm:px-3 py-2 sm:py-2.5 bg-gray-600/50 hover:bg-gray-500/50 text-white text-xs sm:text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-brand-primary min-h-[40px] sm:min-h-[44px] touch-manipulation"
               >
@@ -283,6 +299,15 @@ const Transactions: React.FC<TransactionsProps> = ({
                       <span className={`px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium flex-shrink-0 ${expense.type === 'received' ? 'bg-green-500/20 text-green-300' : 'bg-red-500/20 text-red-300'}`}>
                         {expense.type === 'received' ? 'Income' : 'Expense'}
                       </span>
+                      {expense.type === 'paid' && expense.typeCategory && (
+                        <span className={`px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-medium flex-shrink-0 ${
+                          expense.typeCategory === 'needs' 
+                            ? 'bg-blue-500/20 text-blue-300' 
+                            : 'bg-purple-500/20 text-purple-300'
+                        }`}>
+                          {expense.typeCategory === 'needs' ? '🏠 Needs' : '🛍️ Wants'}
+                        </span>
+                      )}
                     </div>
                     <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 sm:gap-2 text-xs text-gray-400">
                       <span className="truncate">{expense.category}</span>

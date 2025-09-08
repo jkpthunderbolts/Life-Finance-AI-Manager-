@@ -24,6 +24,7 @@ const ExpenseModal: React.FC<{
     });
     const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
     const [type, setType] = useState<'paid' | 'received'>('paid');
+    const [typeCategory, setTypeCategory] = useState<'needs' | 'wants'>('needs');
 
     const resetForm = () => {
         setDescription('');
@@ -31,6 +32,7 @@ const ExpenseModal: React.FC<{
         setAmount('');
         setDate(new Date().toISOString().split('T')[0]);
         setType('paid');
+        setTypeCategory('needs');
         if(accounts.length > 0) {
             // Find default account first, otherwise use first account
             const defaultAccount = accounts.find(acc => acc.isDefault);
@@ -55,6 +57,7 @@ const ExpenseModal: React.FC<{
             setAccountId(editingExpense.accountId);
             setDate(editingExpense.date);
             setType(editingExpense.type);
+            setTypeCategory(editingExpense.typeCategory || 'needs'); // Default to 'needs' if not set
         } else {
             resetForm();
         }
@@ -76,6 +79,7 @@ const ExpenseModal: React.FC<{
             accountId,
             date,
             type,
+            typeCategory,
         };
 
         if (editingExpense && onUpdateExpense) {
@@ -148,6 +152,39 @@ const ExpenseModal: React.FC<{
                             </button>
                         </div>
                     </div>
+
+                    {/* Type Category - Only show for expenses */}
+                    {type === 'paid' && (
+                        <div className="space-y-2">
+                            <label className="block text-xs font-semibold text-dark-text-primary uppercase tracking-wide">
+                                Type Category *
+                            </label>
+                            <div className="grid grid-cols-2 gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setTypeCategory('needs')}
+                                    className={`p-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                        typeCategory === 'needs'
+                                            ? 'bg-blue-500/20 text-blue-400 border-2 border-blue-500/50'
+                                            : 'bg-dark-bg/50 text-dark-text-secondary border-2 border-dark-border hover:border-blue-500/30'
+                                    }`}
+                                >
+                                    🏠 Needs
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setTypeCategory('wants')}
+                                    className={`p-3 rounded-lg text-sm font-medium transition-all duration-200 ${
+                                        typeCategory === 'wants'
+                                            ? 'bg-purple-500/20 text-purple-400 border-2 border-purple-500/50'
+                                            : 'bg-dark-bg/50 text-dark-text-secondary border-2 border-dark-border hover:border-purple-500/30'
+                                    }`}
+                                >
+                                    🛍️ Wants
+                                </button>
+                            </div>
+                        </div>
+                    )}
 
                     {/* Description Field */}
                     <div className="space-y-2">

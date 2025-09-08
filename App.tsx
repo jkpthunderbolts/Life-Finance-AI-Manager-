@@ -79,7 +79,14 @@ const App: React.FC = () => {
             isDefault: data.isDefault || false
           } as Account;
         }));
-        setExpenses(expensesSnap.docs.map(doc => ({ ...doc.data(), id: doc.id } as Expense)));
+        setExpenses(expensesSnap.docs.map(doc => {
+          const data = doc.data();
+          return { 
+            ...data, 
+            id: doc.id,
+            typeCategory: data.typeCategory || 'needs' // Default to 'needs' for existing expenses
+          } as Expense;
+        }));
         setTasks(tasksSnap.docs.map(doc => {
           const data = doc.data();
           return { 
