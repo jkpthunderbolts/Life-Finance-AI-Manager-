@@ -30,13 +30,6 @@ Table of Contents
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
 
-Demo
-----
-
-Production demo: https://shree-e88a1.web.app (if available)
-
-If you want a demo link removed or updated, tell me the correct URL.
-
 Features
 --------
 
