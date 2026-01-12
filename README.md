@@ -1,1 +1,0 @@
-# Life-Finance-AI-Manager-
