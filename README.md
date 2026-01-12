@@ -1,169 +1,187 @@
-# Shree 🤖💰
+<!--
+README for Shree — Personal Life Manager
+Generated/maintained by project owner
+-->
 
-A comprehensive AI-powered personal management application built with React, TypeScript, Firebase, and Google Gemini AI.
+# Shree — Personal Life Manager
 
-## ✨ Features
+![version](https://img.shields.io/badge/version-1.0.0-blue.svg)
+![license](https://img.shields.io/badge/license-MIT-green.svg)
+![vite](https://img.shields.io/badge/bundler-vite-orange.svg)
 
-- **💰 Financial Management**: Expense tracking, budget management, and income monitoring
-- **📊 Analytics**: AI-powered insights and spending analysis
-- **✅ Task Management**: Organize and track your daily tasks
-- **👗 Wardrobe Management**: Digital wardrobe with AI-powered outfit suggestions
-- **📅 Planning**: AI assistant for meal planning and daily scheduling
-- **🔐 User Authentication**: Secure Firebase authentication
-- **📱 PWA Support**: Installable as a mobile app
-- **🌙 Modern UI**: Dark theme with responsive design
+One-line: Shree is an AI-assisted personal life manager (expenses, tasks, wardrobe, planning) built as a PWA with React, TypeScript, Firebase and Google Gemini.
 
-## 🚀 Live Demo
+--
 
-**Production URL**: https://shree-e88a1.web.app
+Table of Contents
+-----------------
 
-## 🏗️ Tech Stack
+- [Demo](#demo)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Install](#install)
+  - [Environment variables](#environment-variables)
+- [Development](#development)
+- [Build & Deployment](#build--deployment)
+- [Project Structure](#project-structure)
+- [Contributing](#contributing)
+- [License](#license)
+- [Acknowledgements](#acknowledgements)
 
-- **Frontend**: React 19, TypeScript, Tailwind CSS
-- **Backend**: Firebase (Firestore, Authentication)
-- **AI**: Google Gemini API
-- **Charts**: Recharts
-- **Build**: Vite
-- **Deployment**: Firebase Hosting
-- **CI/CD**: GitHub Actions
+Demo
+----
 
-## 🔧 Local Development
+Production demo: https://shree-e88a1.web.app (if available)
 
-### Prerequisites
-- Node.js (v16 or higher)
-- npm or yarn
-- Firebase account
-- Google Gemini API key
+If you want a demo link removed or updated, tell me the correct URL.
 
-### Setup
+Features
+--------
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd ai-life-manager
-   ```
+- Expense & income tracking
+- Account management and analysis
+- Task & planner with AI assistance
+- Wardrobe management with image captioning and outfit suggestions
+- Charts and visualizations (Recharts)
+- Offline-capable PWA (service worker + manifest)
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+Tech Stack
+----------
 
-3. **Environment Configuration**
-   ```bash
-   cp .env.example .env.local
-   ```
-   
-   Then edit `.env.local` with your actual API keys:
-   ```env
-   VITE_GEMINI_API_KEY=your_gemini_api_key
-   VITE_FIREBASE_API_KEY=your_firebase_api_key
-   VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
-   VITE_FIREBASE_PROJECT_ID=your_project_id
-   VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
-   VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
-   VITE_FIREBASE_APP_ID=your_app_id
-   ```
+- React 19 + TypeScript
+- Vite
+- Firebase (Auth, Firestore, Hosting)
+- Google Gemini via `@google/genai` (AI features)
+- Recharts
 
-4. **Run locally**
-   ```bash
-   npm run dev
-   ```
+Getting started
+---------------
 
-## 🚀 Deployment
+Prerequisites
 
-### Firebase Hosting (Recommended)
+- Node.js (18+ recommended)
+- npm (or yarn/pnpm)
+- Firebase CLI (for deploys)
 
-1. **Build the application**
-   ```bash
-   npm run build
-   ```
+Install
 
-2. **Deploy to Firebase**
-   ```bash
-   npm run deploy
-   ```
-
-### Alternative Deployment Options
-- **Netlify**: Use `netlify.toml` configuration
-- **Vercel**: Connect repository for automatic deployment
-
-## 📋 Available Scripts
-
-```bash
-npm run dev          # Start development server
-npm run build        # Build for production
-npm run preview      # Preview production build
-npm run deploy       # Deploy to Firebase
+```powershell
+npm install
 ```
 
-## 🏗️ Project Structure
+Environment variables
+---------------------
+
+Create a `.env` (or `.env.local`) in the project root. Do not commit this file.
+
+Required (Firebase):
 
 ```
-ai-life-manager/
-├── components/           # React components
-│   ├── Analysis.tsx     # Financial analysis with budget/income
-│   ├── Dashboard.tsx    # Main dashboard
-│   ├── Tasks.tsx        # Task management
-│   ├── Wardrobe.tsx     # Wardrobe management
-│   └── ...
-├── services/            # API services
-│   ├── firebase.ts      # Firebase configuration
-│   ├── geminiService.ts # Gemini AI integration
-│   └── storageService.ts
-├── public/              # Static assets
-├── dist/                # Production build
-└── docs/                # Documentation
+VITE_FIREBASE_API_KEY=your_firebase_api_key
+VITE_FIREBASE_AUTH_DOMAIN=your_project.firebaseapp.com
+VITE_FIREBASE_PROJECT_ID=your_project_id
+VITE_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
+VITE_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+VITE_FIREBASE_APP_ID=your_app_id
 ```
 
-## 🔐 Security & Privacy
+Optional (AI):
 
-- All API keys are environment-based (never committed)
-- Firebase Security Rules protect user data
-- User data is isolated per authenticated user
-- HTTPS enforced in production
+```
+VITE_GEMINI_API_KEY=your_google_genai_api_key
+```
 
-## 📱 PWA Features
+Notes
+- The app accesses these values via `import.meta.env.VITE_*` (see `services/firebase.ts` and `services/geminiService.ts`).
+- AI features will warn and degrade gracefully when `VITE_GEMINI_API_KEY` is missing.
 
-- Installable on mobile devices
-- Offline support with service worker
-- Native app-like experience
-- Custom app icons and splash screens
+Development
+-----------
 
-## 🤝 Contributing
+Start the dev server with hot reload:
+
+```powershell
+npm run dev
+```
+
+Open the URL printed by Vite (typically http://localhost:5173).
+
+Build & deployment
+------------------
+
+Build for production:
+
+```powershell
+npm run build
+```
+
+Preview the production build locally:
+
+```powershell
+npm run preview
+```
+
+Deploy to Firebase (after configuring Firebase project and CLI):
+
+```powershell
+npm run deploy
+```
+
+Alternative hosts: Netlify and Vercel are supported via their standard static-site flows; `netlify.toml` exists for Netlify configuration.
+
+Project structure
+-----------------
+
+Top-level important files and folders:
+
+```
+.
+├── App.tsx
+├── index.tsx
+├── components/         # React UI components and pages
+├── services/           # firebase.ts, geminiService.ts, storageService.ts
+├── public/             # icons, manifest, service worker
+└── package.json
+```
+
+Contributing
+------------
+
+Contributions are very welcome. A suggested workflow:
 
 1. Fork the repository
-2. Create a feature branch: `git checkout -b feature-name`
-3. Make your changes
-4. Commit: `git commit -m 'Add feature'`
-5. Push: `git push origin feature-name`
-6. Submit a pull request
+2. Create a branch: `git checkout -b feat-<name>`
+3. Make changes and add tests where applicable
+4. Commit and push
+5. Open a Pull Request with a clear description
 
-## 📄 Documentation
+If you'd like, I can scaffold a `CONTRIBUTING.md`, GitHub Actions CI for lint/build, and a `CODE_OF_CONDUCT.md`.
 
-- **Production Guide**: [PRODUCTION_GUIDE.md](PRODUCTION_GUIDE.md)
-- **Deployment Summary**: [PRODUCTION_DEPLOYMENT.md](PRODUCTION_DEPLOYMENT.md)
+License
+-------
 
-## 🐛 Issues & Support
+This project is licensed under the MIT License — see `package.json`.
 
-If you encounter any issues or need support:
-1. Check the [production deployment guide](PRODUCTION_DEPLOYMENT.md)
-2. Verify your environment variables are set correctly
-3. Check Firebase Console for any service issues
+Acknowledgements
+---------------
 
-## 📊 Performance
+- Built with React, Vite, Firebase, and Google Gemini
+- Icons and assets: located under `public/`
 
-- Bundle size: ~1.5MB gzipped
-- First load: < 3s on 3G
-- PWA score: 100/100
-- Lighthouse performance: 90+
+Troubleshooting
+---------------
 
-## 🔄 Updates & Maintenance
+- Firebase connection issues: verify `.env` values and Firebase Console settings.
+- AI errors: check `console` logs from `services/geminiService.ts` for API errors and quota/permission issues.
 
-- Automatic deployment via GitHub Actions
-- Firebase hosting with global CDN
-- Monitor via Firebase Console
-- Regular dependency updates
+Contact / Support
+-----------------
+
+If you want the README edited (add screenshots, badges, a shorter marketing blurb, or change the demo URL), tell me what to include and I will update it.
 
 ---
 
-**Made with ❤️ using React, Firebase, and AI**
+Updated README — polished for GitHub. If you'd like a short README for the public repo (one-page quickstart) or additional badges (build/test/coverage), tell me which services you use and I will add them.
+
